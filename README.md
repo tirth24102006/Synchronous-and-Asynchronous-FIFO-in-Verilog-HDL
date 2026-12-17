@@ -279,5 +279,5 @@ Icarus may print a warning that some design elements have no explicit time unit.
 
 ## Author
 
-**<Your Tirth Andjariya>**
+**<Tirth Andjariya>**
 LinkedIn: <https://www.linkedin.com/in/tirthandhariya/>
