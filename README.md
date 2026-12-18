@@ -14,7 +14,7 @@ Both designs are written for synthesis (no delays or simulation-only constructs 
 
 ## Contents
 
-- [Repository structure](#repository-structure)
+- [Files in this repository](#files-in-this-repository)
 - [Synchronous FIFO](#synchronous-fifo)
 - [Asynchronous FIFO](#asynchronous-fifo)
 - [Synchronous vs asynchronous FIFO](#synchronous-vs-asynchronous-fifo)
@@ -27,35 +27,26 @@ Both designs are written for synthesis (no delays or simulation-only constructs 
 
 ---
 
-## Repository structure
+## Files in this repository
 
-```text
-sync-async-fifo-verilog/
-├── README.md
-├── Makefile                      # make sync | make async | make clean
-├── .gitignore
-├── docs/                         # optional: poster images for the README
-├── sync_fifo/
-│   ├── rtl/
-│   │   └── syn_FIFO.v            # synchronous FIFO (parameterized)
-│   └── tb/
-│       └── tb_syn_FIFO.v         # testbench
-└── async_fifo/
-    ├── rtl/
-    │   ├── asy_top_fifo.v        # top module: connects everything below
-    │   ├── wptr_full.v           # write pointer, Gray pointer, full flag (wclk)
-    │   ├── rptr_empty.v          # read pointer, Gray pointer, empty flag (rclk)
-    │   ├── asy_mem.v             # dual-port memory, 8 words x 8 bits
-    │   └── flipflop_synchronizer.v   # 2-flip-flop synchronizer, 4 bits wide
-    └── tb/
-        └── tb_asy_fifo.v         # testbench with two unrelated clocks
-```
+All files are in one folder, so no folder structure is needed.
+
+| File | Design | What it is |
+| --- | --- | --- |
+| `syn_FIFO.v` | Synchronous | Synchronous FIFO, parameterized data width and depth |
+| `tb_syn_FIFO.v` | Synchronous | Testbench for the synchronous FIFO |
+| `asy_top_fifo.v` | Asynchronous | Top module: connects all the modules below |
+| `wptr_full.v` | Asynchronous | Write pointer, Gray pointer and full flag (write clock) |
+| `rptr_empty.v` | Asynchronous | Read pointer, Gray pointer and empty flag (read clock) |
+| `asy_mem.v` | Asynchronous | Dual-port memory, 8 words x 8 bits |
+| `flipflop_synchronizer.v` | Asynchronous | 2-flip-flop synchronizer, 4 bits wide |
+| `tb_asy_fifo.v` | Asynchronous | Testbench with two unrelated clocks |
 
 ---
 
 ## Synchronous FIFO
 
-File: `sync_fifo/rtl/syn_FIFO.v` (module `syn_FIFO`)
+File: `syn_FIFO.v` (module `syn_FIFO`)
 
 ### How it works
 
@@ -93,7 +84,7 @@ Note the port order in the module header: `(data_out, mem_full, mem_empty, read_
 
 ## Asynchronous FIFO
 
-Top module: `async_fifo/rtl/asy_top_fifo.v` (module `asy_top_fifo`)
+Top module: `asy_top_fifo.v` (module `asy_top_fifo`)
 
 ### Why it is harder
 
@@ -214,28 +205,22 @@ Because the testbenches are not self-checking, read the console output or the wa
 
 Requirements: [Icarus Verilog](https://steveicarus.github.io/iverilog/) (the commands below were run with version 12.0) and optionally GTKWave for waveforms.
 
+Put all the files in one folder, open a terminal there and run:
+
 ```bash
-# from the repository root
-make sync        # compile and run the synchronous FIFO testbench
-make async       # compile and run the asynchronous FIFO testbench
-make clean       # remove the build folder
+# synchronous FIFO
+iverilog -o sync_fifo.out syn_FIFO.v tb_syn_FIFO.v
+vvp sync_fifo.out
+
+# asynchronous FIFO
+iverilog -o async_fifo.out asy_top_fifo.v wptr_full.v rptr_empty.v asy_mem.v flipflop_synchronizer.v tb_asy_fifo.v
+vvp async_fifo.out
 ```
 
-Without `make`:
+Each run prints every signal change to the console and writes a waveform file `dump.vcd`. Both testbenches use the same file name, so the second run replaces the first one's waveform. View it with:
 
 ```bash
-mkdir -p build
-iverilog -g2012 -o build/sync_fifo.vvp  sync_fifo/rtl/syn_FIFO.v sync_fifo/tb/tb_syn_FIFO.v
-iverilog -g2012 -o build/async_fifo.vvp async_fifo/rtl/*.v async_fifo/tb/tb_asy_fifo.v
-cd build
-vvp sync_fifo.vvp
-vvp async_fifo.vvp
-```
-
-View the waveform (the last run writes `build/dump.vcd`):
-
-```bash
-gtkwave build/dump.vcd
+gtkwave dump.vcd
 ```
 
 Icarus may print a warning that some design elements have no explicit time unit. It is harmless: only the testbenches carry a `timescale`.
@@ -243,7 +228,7 @@ Icarus may print a warning that some design elements have no explicit time unit.
 ### Vivado
 
 1. Create a new RTL project.
-2. Add the files in `rtl/` as **design sources** and the testbench as a **simulation source** (synchronous design: `sync_fifo/`; asynchronous design: all five files in `async_fifo/rtl/`).
+2. Add the design files as **design sources** and the testbench as a **simulation source**. Synchronous design: `syn_FIFO.v` with `tb_syn_FIFO.v`. Asynchronous design: `asy_top_fifo.v`, `wptr_full.v`, `rptr_empty.v`, `asy_mem.v` and `flipflop_synchronizer.v` with `tb_asy_fifo.v`.
 3. Set the simulation top to `tb_syn_FIFO` or `tb_asy_fifo` and run **Behavioral Simulation**.
 4. For synthesis and implementation, set the design top to `syn_FIFO` or `asy_top_fifo`.
 
@@ -279,5 +264,6 @@ Icarus may print a warning that some design elements have no explicit time unit.
 
 ## Author
 
-Tirth Andjariya
-LinkedIn: <https://www.linkedin.com/in/tirthandhariya/>
+**Tirth Andhariya**
+LinkedIn: [linkedin.com/in/tirthandhariya](https://www.linkedin.com/in/tirthandhariya/)
+
