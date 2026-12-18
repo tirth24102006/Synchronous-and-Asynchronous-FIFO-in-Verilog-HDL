@@ -33,20 +33,20 @@ All files are in one folder, so no folder structure is needed.
 
 | File | Design | What it is |
 | --- | --- | --- |
-| `syn_FIFO.v` | Synchronous | Synchronous FIFO, parameterized data width and depth |
+| `syn_fifo.v` | Synchronous | Synchronous FIFO (module `syn_FIFO`), parameterized data width and depth |
 | `tb_syn_FIFO.v` | Synchronous | Testbench for the synchronous FIFO |
 | `asy_top_fifo.v` | Asynchronous | Top module: connects all the modules below |
 | `wptr_full.v` | Asynchronous | Write pointer, Gray pointer and full flag (write clock) |
 | `rptr_empty.v` | Asynchronous | Read pointer, Gray pointer and empty flag (read clock) |
 | `asy_mem.v` | Asynchronous | Dual-port memory, 8 words x 8 bits |
-| `2_flipflop_synchronizer.v` | Asynchronous | 2-flip-flop synchronizer, 4 bits wide |
+| `2_flipflop_synchronizer.v` | Asynchronous | 2-flip-flop synchronizer, 4 bits wide (module `flipflop_synchronizer`) |
 | `tb_asy_fifo.v` | Asynchronous | Testbench with two unrelated clocks |
 
 ---
 
 ## Synchronous FIFO
 
-File: `syn_FIFO.v` (module `syn_FIFO`)
+File: `syn_fifo.v` (module `syn_FIFO`)
 
 ### How it works
 
@@ -209,12 +209,12 @@ Put all the files in one folder, open a terminal there and run:
 
 ```bash
 # synchronous FIFO
-iverilog -o sync_fifo.out syn_FIFO.v tb_syn_FIFO.v
-vvp sync_fifo.out
+iverilog -o sync_fifo.vvp syn_fifo.v tb_syn_FIFO.v
+vvp sync_fifo.vvp
 
 # asynchronous FIFO
-iverilog -o async_fifo.out asy_top_fifo.v wptr_full.v rptr_empty.v asy_mem.v 2_flipflop_synchronizer.v tb_asy_fifo.v
-vvp async_fifo.out
+iverilog -o async_fifo.vvp asy_top_fifo.v wptr_full.v rptr_empty.v asy_mem.v 2_flipflop_synchronizer.v tb_asy_fifo.v
+vvp async_fifo.vvp
 ```
 
 Each run prints every signal change to the console and writes a waveform file `dump.vcd`. Both testbenches use the same file name, so the second run replaces the first one's waveform. View it with:
@@ -228,7 +228,7 @@ Icarus may print a warning that some design elements have no explicit time unit.
 ### Vivado
 
 1. Create a new RTL project.
-2. Add the design files as **design sources** and the testbench as a **simulation source**. Synchronous design: `syn_FIFO.v` with `tb_syn_FIFO.v`. Asynchronous design: `asy_top_fifo.v`, `wptr_full.v`, `rptr_empty.v`, `asy_mem.v` and `flipflop_synchronizer.v` with `tb_asy_fifo.v`.
+2. Add the design files as **design sources** and the testbench as a **simulation source**. Synchronous design: `syn_fifo.v` with `tb_syn_FIFO.v`. Asynchronous design: `asy_top_fifo.v`, `wptr_full.v`, `rptr_empty.v`, `asy_mem.v` and `2_flipflop_synchronizer.v` with `tb_asy_fifo.v`.
 3. Set the simulation top to `tb_syn_FIFO` or `tb_asy_fifo` and run **Behavioral Simulation**.
 4. For synthesis and implementation, set the design top to `syn_FIFO` or `asy_top_fifo`.
 
@@ -247,7 +247,7 @@ Icarus may print a warning that some design elements have no explicit time unit.
 ## Known limitations
 
 - The synchronous FIFO needs `depth` to be a power of 2 and at least 2. Other values break the pointer wraparound.
-- The asynchronous FIFO is fixed at 8-bit data and a depth of 8 (3-bit addresses, 4-bit pointers). Changing the size means editing the widths in `wptr_full`, `rptr_empty`, `flipflop_synchronizer` and `asy_mem`.
+- The asynchronous FIFO is fixed at 8-bit data and a depth of 8 (3-bit addresses, 4-bit pointers). Changing the size means editing the widths in `wptr_full.v`, `rptr_empty.v`, `2_flipflop_synchronizer.v` and `asy_mem.v`.
 - The testbenches are directed, not self-checking. In the asynchronous testbench some inputs change at the same instant as a clock edge; for a cleaner waveform, drive inputs on the falling edge of each clock.
 - Simulation cannot show real metastability. The clock-domain-crossing structure follows the standard Gray-pointer and two-flip-flop method, but the asynchronous FIFO has not yet been checked with Vivado's `report_cdc`.
 
