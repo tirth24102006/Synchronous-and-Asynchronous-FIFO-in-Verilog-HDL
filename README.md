@@ -39,7 +39,7 @@ All files are in one folder, so no folder structure is needed.
 | `wptr_full.v` | Asynchronous | Write pointer, Gray pointer and full flag (write clock) |
 | `rptr_empty.v` | Asynchronous | Read pointer, Gray pointer and empty flag (read clock) |
 | `asy_mem.v` | Asynchronous | Dual-port memory, 8 words x 8 bits |
-| `flipflop_synchronizer.v` | Asynchronous | 2-flip-flop synchronizer, 4 bits wide |
+| `2_flipflop_synchronizer.v` | Asynchronous | 2-flip-flop synchronizer, 4 bits wide |
 | `tb_asy_fifo.v` | Asynchronous | Testbench with two unrelated clocks |
 
 ---
@@ -213,7 +213,7 @@ iverilog -o sync_fifo.out syn_FIFO.v tb_syn_FIFO.v
 vvp sync_fifo.out
 
 # asynchronous FIFO
-iverilog -o async_fifo.out asy_top_fifo.v wptr_full.v rptr_empty.v asy_mem.v flipflop_synchronizer.v tb_asy_fifo.v
+iverilog -o async_fifo.out asy_top_fifo.v wptr_full.v rptr_empty.v asy_mem.v 2_flipflop_synchronizer.v tb_asy_fifo.v
 vvp async_fifo.out
 ```
 
