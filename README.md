@@ -10,7 +10,7 @@ A FIFO (First In, First Out) buffer is the standard way to pass data between a p
 
 Both designs are written for synthesis (no delays or simulation-only constructs in the RTL). The testbenches run with Icarus Verilog.
 
----
+--- 
 
 ## Contents
 
